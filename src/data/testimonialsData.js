@@ -1,0 +1,32 @@
+export const TESTIMONIALS = [
+  {
+    id: 'test-1',
+    name: 'María G.',
+    role: 'Participante en Park & Paint',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80',
+    initial: 'M',
+    quote: 'Una experiencia transformadora. Llegué con la cabeza llena de preocupaciones y salí con el corazón lleno, una pintura que adoro y nuevas amigas en Nuremberg.',
+    rating: 5,
+    tag: 'Mindfulness & Arte',
+  },
+  {
+    id: 'test-2',
+    name: 'Laura M.',
+    role: 'Participante en Paint & Brunch',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&h=200&q=80',
+    initial: 'L',
+    quote: 'Nunca pensé que pintar podría ser tan sanador. No tenía idea de cómo usar un pincel, pero la calidez del grupo y la guía paso a paso me hicieron sentir totalmente en calma.',
+    rating: 5,
+    tag: 'Comunidad',
+  },
+  {
+    id: 'test-3',
+    name: 'Ana K.',
+    role: 'Participante en Ritual de Acuarela',
+    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&h=200&q=80',
+    initial: 'A',
+    quote: 'Cada taller es un regalo para mi alma. La música, el olor a té herbal y ver el agua fluir en el papel es la mejor terapia de fin de semana. ¡No me los pierdo jamás!',
+    rating: 5,
+    tag: 'Conexión Emocional',
+  },
+];
