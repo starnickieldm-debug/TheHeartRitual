@@ -140,17 +140,74 @@ export function useGallery(activeCategory = 'All') {
         const data = await client.fetch(GALLERY_QUERY);
 
         if (isMounted) {
-          if (data && data.length > 0) {
-            const formatted = data
-              .map((item) => ({
-                ...item,
-                image: urlFor(item.image) || '',
-              }))
-              .filter((item) => Boolean(item.image));
-            setItems(formatted);
-          } else {
-            setItems([]);
+          let allPhotos = [];
+
+          if (data && typeof data === 'object') {
+            // Process individual items
+            if (Array.isArray(data.individual)) {
+              allPhotos.push(
+                ...data.individual.map((item) => ({
+                  ...item,
+                  image: urlFor(item.image) || '',
+                  category: item.category || 'Workshops',
+                  caption: item.caption || '',
+                  description: item.description || '',
+                  aspectRatio: item.aspectRatio || 'auto',
+                  dimensions: item.dimensions || null,
+                  order: typeof item.order === 'number' ? item.order : 0,
+                  createdAt: item._createdAt || '',
+                }))
+              );
+            }
+
+            // Process bulk albums
+            if (Array.isArray(data.albums)) {
+              data.albums.forEach((album) => {
+                if (Array.isArray(album.images)) {
+                  album.images.forEach((img, idx) => {
+                    allPhotos.push({
+                      _id: `${album._id}_img_${img._key || idx}`,
+                      image: urlFor(img.image) || '',
+                      category: img.category || album.category || 'Workshops',
+                      caption: img.caption || album.title || '',
+                      description: img.description || '',
+                      aspectRatio: img.aspectRatio || 'auto',
+                      dimensions: img.dimensions || null,
+                      order: 0,
+                      createdAt: album._createdAt || '',
+                    });
+                  });
+                }
+              });
+            }
+
+            // Fallback if data was a direct array
+            if (Array.isArray(data)) {
+              allPhotos.push(
+                ...data.map((item) => ({
+                  ...item,
+                  image: urlFor(item.image) || '',
+                  category: item.category || 'Workshops',
+                  caption: item.caption || '',
+                  description: item.description || '',
+                  aspectRatio: item.aspectRatio || 'auto',
+                  dimensions: item.dimensions || null,
+                  order: typeof item.order === 'number' ? item.order : 0,
+                  createdAt: item._createdAt || '',
+                }))
+              );
+            }
           }
+
+          const validPhotos = allPhotos
+            .filter((item) => Boolean(item.image))
+            .sort((a, b) => {
+              if (a.order !== b.order) return a.order - b.order;
+              if (a.createdAt && b.createdAt) return new Date(b.createdAt) - new Date(a.createdAt);
+              return 0;
+            });
+
+          setItems(validPhotos);
           setLoading(false);
         }
       } catch (err) {

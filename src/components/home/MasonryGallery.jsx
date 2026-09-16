@@ -8,6 +8,7 @@ import Lightbox from '../common/Lightbox';
 import LoadingSkeleton from '../common/LoadingSkeleton';
 import { useGallery } from '../../sanity/useSanityData';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { getAspectRatioClass } from '../../utils/aspectRatio';
 
 export default function MasonryGallery() {
   const { allItems, loading } = useGallery();
@@ -40,44 +41,49 @@ export default function MasonryGallery() {
         {loading ? (
           <LoadingSkeleton type="card" count={6} />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {previewItems.map((item, index) => (
-              <motion.div
-                key={item._id || item.id || index}
-                initial={{ opacity: 0, scale: 0.92 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.08 }}
-                onClick={() => openLightbox(index)}
-                className="relative group rounded-3xl overflow-hidden shadow-soft cursor-pointer bg-beige-200 aspect-[4/3] sm:aspect-square"
-              >
-                <img
-                  src={item.image}
-                  alt={item.caption || item.title || 'Creative moment'}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                />
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
+            {previewItems.map((item, index) => {
+              const aspectClass = getAspectRatioClass(item);
+              return (
+                <div key={item._id || item.id || index} className="break-inside-avoid mb-6">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: Math.min(index * 0.06, 0.3) }}
+                    onClick={() => openLightbox(index)}
+                    className={`relative group rounded-3xl overflow-hidden shadow-soft hover:shadow-lift cursor-pointer bg-beige-200 w-full transition-all duration-300 ${aspectClass}`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.caption || item.title || 'Creative moment'}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      loading="lazy"
+                    />
 
-                {/* Terracotta Overlay on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-terracotta-dark/85 via-terracotta/70 to-terracotta-dark/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-offwhite-pure">
-                  <span className="text-xs uppercase font-sans font-semibold tracking-wider text-rose-light mb-1">
-                    {item.category}
-                  </span>
-                  <h3 className="font-dancing text-2xl font-bold leading-tight mb-2">
-                    {item.caption || item.title}
-                  </h3>
-                  {item.description && (
-                    <p className="font-serif text-xs text-offwhite/90 line-clamp-2">
-                      {item.description}
-                    </p>
-                  )}
+                    {/* Terracotta Overlay on Hover */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-terracotta-dark/85 via-terracotta/70 to-terracotta-dark/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-offwhite-pure">
+                      <span className="text-xs uppercase font-sans font-semibold tracking-wider text-rose-light mb-1">
+                        {item.category}
+                      </span>
+                      <h3 className="font-dancing text-2xl font-bold leading-tight mb-2">
+                        {item.caption || item.title}
+                      </h3>
+                      {item.description && (
+                        <p className="font-serif text-xs text-offwhite/90 line-clamp-2">
+                          {item.description}
+                        </p>
+                      )}
 
-                  <div className="mt-3 flex items-center space-x-1 text-xs font-sans font-semibold text-offwhite-pure">
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>View full size</span>
-                  </div>
+                      <div className="mt-3 flex items-center space-x-1 text-xs font-sans font-semibold text-offwhite-pure">
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View full size</span>
+                      </div>
+                    </div>
+                  </motion.div>
                 </div>
-              </motion.div>
-            ))}
+              );
+            })}
           </div>
         )}
 

@@ -6,6 +6,7 @@ import Lightbox from '../components/common/Lightbox';
 import LoadingSkeleton from '../components/common/LoadingSkeleton';
 import { useGallery } from '../sanity/useSanityData';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getAspectRatioClass } from '../utils/aspectRatio';
 
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -70,46 +71,51 @@ export default function GalleryPage() {
         {loading ? (
           <LoadingSkeleton type="card" count={6} />
         ) : items && items.length > 0 ? (
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
             <AnimatePresence>
-              {items.map((item, index) => (
-                <motion.div
-                  layout
-                  key={item._id || item.id || index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.4 }}
-                  onClick={() => handleOpenLightbox(index)}
-                  className="group relative rounded-3xl overflow-hidden shadow-soft cursor-pointer bg-beige-200 aspect-[4/3]"
-                >
-                  <img
-                    src={item.image}
-                    alt={item.caption || item.title || 'Gallery image'}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                  />
+              {items.map((item, index) => {
+                const aspectClass = getAspectRatioClass(item);
+                return (
+                  <div key={item._id || item.id || index} className="break-inside-avoid mb-6">
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.3) }}
+                      onClick={() => handleOpenLightbox(index)}
+                      className={`group relative rounded-3xl overflow-hidden shadow-soft hover:shadow-lift cursor-pointer bg-beige-200 w-full transition-all duration-300 ${aspectClass}`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.caption || item.title || 'Gallery image'}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        loading="lazy"
+                      />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-terracotta-dark/85 via-terracotta/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-offwhite-pure">
-                    <span className="text-xs uppercase font-sans font-semibold tracking-wider text-rose-light mb-1">
-                      {item.category}
-                    </span>
-                    <h3 className="font-dancing text-2xl font-bold leading-tight mb-2">
-                      {item.caption || item.title}
-                    </h3>
-                    {item.description && (
-                      <p className="font-serif text-xs text-offwhite/90 line-clamp-2">
-                        {item.description}
-                      </p>
-                    )}
-                    <div className="mt-2 flex items-center space-x-1 text-xs font-sans font-semibold text-offwhite-pure">
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>{language === 'es' ? 'Ver tamaño completo' : 'View full size'}</span>
-                    </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-terracotta-dark/85 via-terracotta/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-offwhite-pure">
+                        <span className="text-xs uppercase font-sans font-semibold tracking-wider text-rose-light mb-1">
+                          {item.category}
+                        </span>
+                        <h3 className="font-dancing text-2xl font-bold leading-tight mb-2">
+                          {item.caption || item.title}
+                        </h3>
+                        {item.description && (
+                          <p className="font-serif text-xs text-offwhite/90 line-clamp-2">
+                            {item.description}
+                          </p>
+                        )}
+                        <div className="mt-2 flex items-center space-x-1 text-xs font-sans font-semibold text-offwhite-pure">
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{language === 'es' ? 'Ver tamaño completo' : 'View full size'}</span>
+                        </div>
+                      </div>
+                    </motion.div>
                   </div>
-                </motion.div>
-              ))}
+                );
+              })}
             </AnimatePresence>
-          </motion.div>
+          </div>
         ) : (
           /* Empty State */
           <motion.div

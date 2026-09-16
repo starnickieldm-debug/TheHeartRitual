@@ -50,6 +50,23 @@ export default {
       type: 'number',
       initialValue: 0,
     },
+    {
+      name: 'aspectRatio',
+      title: 'Relación de Aspecto (Opcional)',
+      description: 'Por defecto se detecta automáticamente según las dimensiones de la foto.',
+      type: 'string',
+      options: {
+        list: [
+          { title: '⚡ Automático (Detectar según la foto original)', value: 'auto' },
+          { title: '📱 Vertical / Retrato (3:4)', value: 'portrait' },
+          { title: '📱 Muy Vertical / Historia (9:16)', value: 'tall' },
+          { title: '🔲 Cuadrada (1:1)', value: 'square' },
+          { title: '🖼️ Horizontal / Paisaje (4:3)', value: 'landscape' },
+          { title: '🌄 Panorámica / Ancha (16:9)', value: 'wide' },
+        ],
+      },
+      initialValue: 'auto',
+    },
   ],
   preview: {
     select: {

@@ -32,12 +32,33 @@ export const FEATURED_EVENTS_QUERY = `*[_type == "event" && isFeatured == true] 
   isFeatured
 }`;
 
-export const GALLERY_QUERY = `*[_type == "galleryItem"] | order(order asc, _createdAt desc) {
-  _id,
-  image,
-  category,
-  caption,
-  description
+export const GALLERY_QUERY = `{
+  "individual": *[_type == "galleryItem"] | order(order asc, _createdAt desc) {
+    _id,
+    image,
+    "dimensions": image.asset->metadata.dimensions,
+    category,
+    caption,
+    description,
+    aspectRatio,
+    order,
+    _createdAt
+  },
+  "albums": *[_type == "galleryAlbum"] | order(_createdAt desc) {
+    _id,
+    title,
+    category,
+    _createdAt,
+    "images": images[] {
+      _key,
+      "image": asset,
+      "dimensions": asset->metadata.dimensions,
+      category,
+      caption,
+      description,
+      aspectRatio
+    }
+  }
 }`;
 
 export const TESTIMONIALS_QUERY = `*[_type == "testimonial"] | order(order asc, _createdAt desc) {
