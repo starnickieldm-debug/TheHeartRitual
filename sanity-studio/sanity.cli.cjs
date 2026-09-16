@@ -5,4 +5,5 @@ module.exports = defineCliConfig({
     projectId: '66jpvyux',
     dataset: 'production',
   },
+  studioHost: 'theheartritual',
 });
