@@ -26,6 +26,18 @@ export default {
       validation: (Rule) => Rule.required(),
     },
     {
+      name: 'duration',
+      title: 'Duration / Schedule (Optional, e.g. "2.5h" or "10:00 – 12:30")',
+      description: 'Opcional. Ayuda a los asistentes a planificar su día.',
+      type: 'string',
+    },
+    {
+      name: 'price',
+      title: 'Price / Contribution (Optional, e.g. "25€" or "Donation")',
+      description: 'Opcional. Si se deja vacío, se confirma el precio directamente por WhatsApp.',
+      type: 'string',
+    },
+    {
       name: 'location',
       title: 'Location (e.g. Stadtpark, Nuremberg)',
       type: 'string',

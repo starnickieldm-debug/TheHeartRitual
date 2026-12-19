@@ -32,65 +32,48 @@ export default function PhilosophyCards() {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2 },
-    },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 35 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
   return (
-    <section className="py-20 md:py-28 bg-offwhite relative overflow-hidden border-y border-beige-200">
+    <section className="py-16 sm:py-20 md:py-24 bg-offwhite-pure relative border-y border-beige-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <SectionHeading
+          badge={t('about.pillarsSubtitle')}
           title={t('about.pillarsTitle')}
-          subtitle={t('about.pillarsSubtitle')}
           description={t('about.pillarsDesc')}
           alignment="center"
         />
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
-          {pillars.map((pillar) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
+          {pillars.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <motion.div key={pillar.id} variants={cardVariants}>
-                <Card className="h-full p-8 flex flex-col items-center text-center bg-beige-50 border border-beige-200">
-                  <div className="p-4 rounded-3xl bg-terracotta/15 text-terracotta-dark mb-6 shadow-sm">
-                    <Icon className="w-8 h-8" />
+              <motion.div
+                key={pillar.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+              >
+                <Card className="h-full p-7 sm:p-8 flex flex-col items-center text-center bg-beige-50/80">
+                  <div className="w-14 h-14 rounded-2xl bg-terracotta/15 text-terracotta-dark flex items-center justify-center mb-5">
+                    <Icon className="w-6 h-6" strokeWidth={1.8} />
                   </div>
 
-                  <span className="text-xs font-sans font-semibold uppercase tracking-wider text-terracotta-dark mb-1">
+                  <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-terracotta-dark mb-1.5">
                     {pillar.subtitle}
                   </span>
 
-                  <h3 className="font-dancing text-3xl font-bold text-earth-dark mb-4">
+                  <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-earth-dark mb-3">
                     {pillar.title}
                   </h3>
 
-                  <p className="font-serif text-sm text-earth-light leading-relaxed">
+                  <p className="font-sans text-sm sm:text-[15px] text-earth-light leading-relaxed">
                     {pillar.description}
                   </p>
                 </Card>
               </motion.div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

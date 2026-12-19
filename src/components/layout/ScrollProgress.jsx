@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 
 export default function ScrollProgress() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -8,8 +7,7 @@ export default function ScrollProgress() {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (totalHeight > 0) {
-        const progress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(progress);
+        setScrollProgress(Math.min(100, Math.max(0, (window.scrollY / totalHeight) * 100)));
       }
     };
 
@@ -18,11 +16,13 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-1 z-50 bg-beige-200/50">
-      <motion.div
-        className="h-full bg-gradient-to-r from-rose to-terracotta origin-left"
+    <div
+      aria-hidden="true"
+      className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-transparent pointer-events-none"
+    >
+      <div
+        className="h-full bg-gradient-to-r from-rose-dark via-terracotta-dark to-sage transition-[width] duration-100 ease-out"
         style={{ width: `${scrollProgress}%` }}
-        transition={{ ease: 'easeOut', duration: 0.1 }}
       />
     </div>
   );

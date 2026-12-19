@@ -1,120 +1,159 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, MessageCircle } from 'lucide-react';
+import SectionHeading from '../components/common/SectionHeading';
 import EventCard from '../components/events/EventCard';
 import EventCalendar from '../components/events/EventCalendar';
-import RegistrationModal from '../components/events/RegistrationModal';
 import PastEventsGrid from '../components/events/PastEventsGrid';
 import LoadingSkeleton from '../components/common/LoadingSkeleton';
-import { useEvents } from '../sanity/useSanityData';
+import Button from '../components/common/Button';
+import PrivateGatheringsBanner from '../components/home/PrivateGatheringsBanner';
+import { useEvents, useSiteSettings } from '../sanity/useSanityData';
 import { useLanguage } from '../i18n/LanguageContext';
 
-export default function EventsPage({
-  isRegistrationOpen,
-  setIsRegistrationOpen,
-  selectedEvent,
-  setSelectedEvent,
-}) {
+export default function EventsPage({ onOpenRegistration, setSelectedEvent }) {
   const [searchParams] = useSearchParams();
   const tallerParam = searchParams.get('taller');
+  const bookParam = searchParams.get('book');
   const { events, loading } = useEvents();
+  const { settings } = useSiteSettings();
   const { language, t } = useLanguage();
+  const [highlightedId, setHighlightedId] = useState(null);
 
-  // If a workshop is selected via query param (e.g., /eventos?taller=paint-and-brunch)
+  const currentYear = new Date().getFullYear();
+
+  // Deep-link handling: scroll smoothly to the matching workshop card & optionally open modal
   useEffect(() => {
-    if (tallerParam && events.length > 0) {
-      const matched = events.find(
-        (e) => e.slug === tallerParam || e._id === tallerParam || e.id === tallerParam
-      );
-      if (matched) {
-        setSelectedEvent(matched);
+    if (!tallerParam || events.length === 0) return;
+
+    const matched = events.find(
+      (e) => e.slug === tallerParam || e._id === tallerParam || e.id === tallerParam
+    );
+    if (!matched) return;
+
+    setSelectedEvent?.(matched);
+    const matchedKey = matched.slug || matched._id || matched.id;
+    setHighlightedId(matchedKey);
+
+    const timer = setTimeout(() => {
+      const cardEl = document.getElementById(`event-${matchedKey}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-    }
-  }, [tallerParam, events, setSelectedEvent]);
+      if (bookParam === '1') {
+        onOpenRegistration?.(matched);
+      }
+    }, 220);
+
+    return () => clearTimeout(timer);
+  }, [tallerParam, bookParam, events, setSelectedEvent, onOpenRegistration]);
 
   const handleRegisterClick = (event) => {
-    setSelectedEvent(event);
-    setIsRegistrationOpen(true);
+    onOpenRegistration?.(event);
   };
+
+  const whatsappCommunityLink =
+    settings.whatsappGroupLink ||
+    'https://chat.whatsapp.com/Gxmfkwt48mhAHCXUQFu0mq?s=cl&p=a&mlu=4';
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4 }}
-      className="pt-24 sm:pt-28 md:pt-36 pb-20 sm:pb-24 bg-beige min-h-screen relative overflow-hidden"
+      transition={{ duration: 0.3 }}
+      className="pt-28 sm:pt-32 pb-16 sm:pb-24 bg-beige paper-grain min-h-screen relative overflow-hidden"
     >
-      {/* Decorative ambient blurred shapes */}
-      <div className="absolute top-20 -left-32 w-80 h-80 bg-rose/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 -right-32 w-96 h-96 bg-terracotta/20 rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Page Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-3xl mx-auto mb-10 sm:mb-14"
-        >
-          <span className="inline-flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-terracotta/15 text-terracotta-dark text-xs font-semibold tracking-widest uppercase font-sans mb-3 sm:mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Nuremberg Gatherings 2025</span>
-          </span>
+        {/* Editorial Page Header with Semantic H1 */}
+        <SectionHeading
+          as="h1"
+          badge={
+            language === 'es'
+              ? `Encuentros en Núremberg · ${currentYear}`
+              : `Nuremberg Gatherings · ${currentYear}`
+          }
+          title={t('events.title')}
+          description={t('events.description')}
+          alignment="center"
+        />
 
-          <h1 className="font-dancing text-4xl sm:text-6xl md:text-7xl font-bold text-earth-dark mb-3 sm:mb-4 px-2 break-words">
-            {t('events.title')}
-          </h1>
-
-          <p className="font-serif text-lg sm:text-2xl text-earth-light italic px-2">
-            {t('events.subtitle')} • Nuremberg
-          </p>
-
-          <div className="h-1.5 w-24 bg-gradient-to-r from-rose to-terracotta rounded-full mx-auto mt-3 sm:mt-4" />
-        </motion.div>
-
-        {/* Visual Calendar & Next Dates Overview */}
-        <div className="mb-16">
+        {/* Visual Calendar Overview */}
+        <div className="mb-14 sm:mb-16">
           <EventCalendar onSelectEvent={handleRegisterClick} />
         </div>
 
-        {/* Next Workshops Detailed List */}
-        <div className="space-y-10">
-          <div className="text-left mb-6">
-            <span className="text-xs font-semibold uppercase tracking-widest text-terracotta-dark font-sans">
+        {/* Detailed Workshops List */}
+        <div className="space-y-8">
+          <div className="text-left">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-dark font-sans">
               {language === 'es' ? 'Detalles Completos' : 'Complete Details'}
             </span>
-            <h2 className="font-dancing text-3xl sm:text-4xl font-bold text-earth-dark">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-earth-dark mt-1">
               {language === 'es' ? 'Próximos Talleres Disponibles' : 'Upcoming Available Workshops'}
             </h2>
           </div>
 
           {loading ? (
             <LoadingSkeleton type="horizontal-card" count={3} />
-          ) : (
+          ) : events.length > 0 ? (
             <div className="space-y-8">
-              {events.map((event) => (
-                <EventCard
-                  key={event._id || event.id}
-                  event={event}
-                  onRegister={handleRegisterClick}
-                />
-              ))}
+              {events.map((event) => {
+                const key = event.slug || event._id || event.id;
+                return (
+                  <EventCard
+                    key={event._id || event.id}
+                    event={event}
+                    isHighlighted={highlightedId === key}
+                    onRegister={handleRegisterClick}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="max-w-2xl mx-auto bg-offwhite-pure rounded-3xl border border-beige-300/80 shadow-soft p-8 sm:p-10 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-terracotta/15 text-terracotta-dark flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-earth-dark mb-3">
+                {t('events.noEventsTitle')}
+              </h3>
+              <p className="font-sans text-sm sm:text-base text-earth-light leading-relaxed mb-7">
+                {t('events.noEventsDesc')}
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a
+                  href={whatsappCommunityLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto"
+                >
+                  <Button variant="sage" size="md" icon={MessageCircle} className="w-full sm:w-auto">
+                    {t('events.noEventsCta')}
+                  </Button>
+                </a>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => handleRegisterClick(null)}
+                  className="w-full sm:w-auto"
+                >
+                  {language === 'es' ? 'Apuntarme a Lista de Espera' : 'Join Waitlist'}
+                </Button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Past Events Gallery */}
+        {/* Past Events Grid (automatically populated from Sanity past dates) */}
         <PastEventsGrid />
       </div>
 
-      {/* Registration Modal */}
-      <RegistrationModal
-        isOpen={isRegistrationOpen}
-        onClose={() => setIsRegistrationOpen(false)}
-        initialEvent={selectedEvent}
-      />
+      {/* Private Gatherings Callout */}
+      <div className="mt-16">
+        <PrivateGatheringsBanner />
+      </div>
     </motion.div>
   );
 }

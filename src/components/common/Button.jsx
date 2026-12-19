@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function Button({
   children,
@@ -15,36 +16,41 @@ export default function Button({
   iconPosition = 'left',
   ...props
 }) {
+  const { language } = useLanguage();
+
   const baseStyles =
-    'inline-flex items-center justify-center font-medium font-sans rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-terracotta disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer select-none';
+    'group inline-flex items-center justify-center font-medium font-sans rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta-dark focus-visible:ring-offset-beige disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer select-none';
 
   const variants = {
     primary:
-      'bg-terracotta hover:bg-terracotta-hover text-earth-deep font-semibold shadow-soft hover:shadow-glow-terracotta',
+      'bg-terracotta-dark hover:bg-terracotta-deep text-offwhite-pure font-semibold shadow-soft hover:shadow-glow-terracotta',
+    earth:
+      'bg-earth-dark hover:bg-earth-deep text-offwhite-pure font-semibold shadow-soft hover:shadow-medium',
     secondary:
-      'bg-transparent border-2 border-earth text-earth hover:bg-earth hover:text-offwhite-pure shadow-sm',
+      'bg-transparent border border-earth-dark/75 text-earth-dark hover:bg-earth-dark hover:text-offwhite-pure',
     outlineWhite:
-      'bg-transparent border-2 border-offwhite-pure text-offwhite-pure hover:bg-offwhite-pure hover:text-earth-dark backdrop-blur-sm',
-    sage: 'bg-sage hover:bg-sage-hover text-offwhite-pure font-semibold shadow-soft hover:shadow-glow-sage',
+      'bg-offwhite-pure/10 border border-offwhite-pure/80 text-offwhite-pure hover:bg-offwhite-pure hover:text-earth-dark backdrop-blur-sm',
+    sage:
+      'bg-sage hover:bg-sage-dark text-offwhite-pure font-semibold shadow-soft hover:shadow-glow-sage',
     white:
-      'bg-offwhite-pure hover:bg-white text-earth-dark font-semibold shadow-medium hover:text-terracotta-dark',
+      'bg-offwhite-pure hover:bg-beige-50 text-earth-dark font-semibold shadow-medium hover:text-terracotta-deep',
     ghost:
-      'bg-transparent hover:bg-rose-light/20 text-earth hover:text-terracotta-dark',
+      'bg-transparent hover:bg-terracotta/15 text-earth-dark hover:text-terracotta-deep',
   };
 
   const sizes = {
-    sm: 'px-4 py-2 text-xs tracking-wider uppercase',
-    md: 'px-6 py-3 text-sm tracking-wide',
-    lg: 'px-8 py-4 text-base tracking-wide',
-    xl: 'px-9 py-4 text-lg tracking-wide',
+    sm: 'px-4 py-2 min-h-[38px] text-xs tracking-wide',
+    md: 'px-6 py-3 min-h-[44px] text-sm tracking-wide',
+    lg: 'px-7 py-3.5 min-h-[48px] text-sm sm:text-base tracking-wide',
+    xl: 'px-8 py-4 min-h-[52px] text-base tracking-wide',
   };
 
   return (
     <motion.button
       type={type}
-      whileHover={!disabled && !isLoading ? { scale: 1.05 } : {}}
-      whileTap={!disabled && !isLoading ? { scale: 0.96 } : {}}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      whileHover={!disabled && !isLoading ? { y: -1 } : {}}
+      whileTap={!disabled && !isLoading ? { scale: 0.98 } : {}}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
       onClick={onClick}
       disabled={disabled || isLoading}
       className={`${baseStyles} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
@@ -52,17 +58,17 @@ export default function Button({
     >
       {isLoading ? (
         <>
-          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-          <span>Processing...</span>
+          <Loader2 className="w-4 h-4 mr-2 animate-spin shrink-0" />
+          <span>{language === 'es' ? 'Procesando...' : 'Processing...'}</span>
         </>
       ) : (
         <>
           {Icon && iconPosition === 'left' && (
-            <Icon className="w-4 h-4 mr-2 transition-transform group-hover:-translate-x-0.5" />
+            <Icon className="w-4 h-4 mr-2 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
           )}
           <span>{children}</span>
           {Icon && iconPosition === 'right' && (
-            <Icon className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-0.5" />
+            <Icon className="w-4 h-4 ml-2 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
           )}
         </>
       )}

@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Users, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import SectionHeading from '../common/SectionHeading';
 import Lightbox from '../common/Lightbox';
 import { useEvents } from '../../sanity/useSanityData';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function PastEventsGrid() {
   const { pastEvents } = useEvents();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
@@ -22,64 +23,58 @@ export default function PastEventsGrid() {
 
   return (
     <div className="mt-20 pt-16 border-t border-beige-300/70">
-      <div className="text-center max-w-2xl mx-auto mb-12">
-        <h3 className="font-dancing text-4xl sm:text-5xl font-bold text-earth-dark mb-2">
-          {t('events.pastEventsTitle')}
-        </h3>
-        <div className="h-1 w-20 bg-terracotta rounded-full mx-auto mb-4" />
-        <p className="font-serif text-sm sm:text-base text-earth-light">
-          {t('events.pastEventsDesc')}
-        </p>
-      </div>
+      <SectionHeading
+        badge={t('events.pastEventsSubtitle')}
+        title={t('events.pastEventsTitle')}
+        description={t('events.pastEventsDesc')}
+        alignment="center"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {pastEvents.map((event, index) => (
-          <motion.div
-            key={event.id || index}
-            initial={{ opacity: 0, scale: 0.94 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+          <motion.button
+            type="button"
+            key={event._id || event.id || index}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.08 }}
+            transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.24) }}
             onClick={() => openLightbox(index)}
-            className="group relative rounded-3xl overflow-hidden shadow-soft cursor-pointer bg-beige-200 aspect-[4/3]"
+            aria-label={`${event.title} — ${t('gallery.viewFullSize')}`}
+            className="group relative block text-left rounded-2xl sm:rounded-3xl overflow-hidden shadow-soft hover:shadow-card cursor-pointer bg-beige-200 aspect-[4/3] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark"
           >
             <img
               src={event.image}
               alt={event.title}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              loading="lazy"
             />
-            {/* Hover Dark Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-earth-deep/85 via-earth-deep/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity flex flex-col justify-end p-6 text-offwhite-pure">
-              <span className="text-[11px] font-sans uppercase tracking-widest text-terracotta-light">
+            <div className="absolute inset-0 bg-gradient-to-t from-earth-deep/85 via-earth-deep/30 to-transparent flex flex-col justify-end p-5 sm:p-6 text-offwhite-pure">
+              <span className="text-[11px] font-sans font-semibold uppercase tracking-widest text-terracotta-light mb-1">
                 {event.formattedDate || event.date}
               </span>
-              <h4 className="font-dancing text-2xl font-bold text-offwhite-pure leading-tight mb-2">
+              <h3 className="font-serif text-xl sm:text-2xl font-semibold text-offwhite-pure leading-snug mb-2">
                 {event.title}
-              </h4>
-              <div className="flex items-center justify-between text-xs font-sans text-offwhite/80">
-                <span className="flex items-center space-x-1">
-                  <MapPin className="w-3.5 h-3.5 text-rose-light" />
-                  <span>{event.location}</span>
-                </span>
-                <span className="flex items-center space-x-1 text-terracotta-light">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{event.attendees || 15} {t('events.attendees')}</span>
-                </span>
+              </h3>
+              <div className="flex items-center text-xs font-sans text-offwhite/90">
+                <MapPin className="w-3.5 h-3.5 text-terracotta-light mr-1.5 shrink-0" />
+                <span className="truncate">{event.location}</span>
               </div>
             </div>
-          </motion.div>
+          </motion.button>
         ))}
       </div>
 
-      {/* Lightbox */}
       <Lightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
         items={pastEvents.map((e) => ({
           image: e.image,
           caption: e.title,
-          description: `${e.formattedDate || e.date} • ${e.location}`,
-          category: 'Past Gathering',
+          description: e.description || `${e.formattedDate || e.date} · ${e.location}`,
+          location: e.location,
+          date: e.formattedDate || e.date,
+          category: language === 'es' ? 'Encuentro pasado' : 'Past Gathering',
         }))}
         currentIndex={activePhotoIndex}
         setCurrentIndex={setActivePhotoIndex}

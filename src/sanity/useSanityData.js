@@ -1,354 +1,146 @@
-import { useState, useEffect } from 'react';
-import client, { isSanityConfigured, urlFor } from './sanityClient';
-import {
-  EVENTS_QUERY,
-  FEATURED_EVENTS_QUERY,
-  GALLERY_QUERY,
-  TESTIMONIALS_QUERY,
-  SITE_SETTINGS_QUERY,
-} from './queries';
-import {
-  FALLBACK_EVENTS,
-  FALLBACK_GALLERY,
-  FALLBACK_TESTIMONIALS,
-  FALLBACK_SITE_SETTINGS,
-  FALLBACK_PAST_EVENTS,
-} from './fallbackData';
+import { useMemo } from 'react';
+import { useSanityContext } from './SanityDataContext';
+import { useLanguage } from '../i18n/LanguageContext';
+import { FALLBACK_SITE_SETTINGS } from './fallbackData';
 
 /**
- * Format a date string into readable English format
+ * Format a date string into readable localized European format (24h time for Germany)
  */
-export function formatEventDateTime(dateString) {
-  if (!dateString) return { date: 'Upcoming', time: 'TBA' };
+export function formatEventDateTime(dateString, language = 'en') {
+  if (!dateString) {
+    return {
+      date: language === 'es' ? 'Próximamente' : 'Upcoming',
+      shortDate: language === 'es' ? 'Pronto' : 'Soon',
+      time: '',
+    };
+  }
   try {
     const dateObj = new Date(dateString);
-    const date = dateObj.toLocaleDateString('en-US', {
-      month: 'long',
+    if (isNaN(dateObj.getTime())) {
+      return { date: dateString, shortDate: dateString, time: '' };
+    }
+
+    const locale = language === 'es' ? 'es-ES' : 'en-GB';
+    const rawDate = dateObj.toLocaleDateString(locale, {
+      weekday: 'short',
       day: 'numeric',
+      month: 'long',
       year: 'numeric',
     });
-    const time = dateObj.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
+    const date = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
+
+    const shortDate = dateObj.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'short',
     });
-    return { date, time };
+
+    const time = dateObj.toLocaleTimeString(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+    return { date, shortDate, time };
   } catch {
-    return { date: dateString, time: '' };
+    return { date: dateString, shortDate: dateString, time: '' };
   }
 }
 
 /**
- * Hook to fetch events from Sanity.io with graceful fallback
+ * Hook to access cached Sanity events, separated automatically into upcoming and past
  */
 export function useEvents() {
-  const [events, setEvents] = useState([]);
-  const [featuredEvents, setFeaturedEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const ctx = useSanityContext();
+  const { language } = useLanguage();
 
-  useEffect(() => {
-    let isMounted = true;
+  const rawEvents = ctx?.rawEvents || [];
+  const fallbackPast = ctx?.fallbackPastEvents || [];
 
-    async function fetchEvents() {
-      if (!isSanityConfigured) {
-        // Fallback simulation with slight delay for realistic loading skeleton feel
-        setTimeout(() => {
-          if (isMounted) {
-            setEvents(FALLBACK_EVENTS);
-            setFeaturedEvents(FALLBACK_EVENTS.filter((e) => e.isFeatured));
-            setLoading(false);
-          }
-        }, 200);
-        return;
-      }
+  const { upcomingEvents, pastEvents, featuredEvents, allEvents } = useMemo(() => {
+    const nowStartOfDay = new Date();
+    nowStartOfDay.setHours(0, 0, 0, 0);
+    const threshold = nowStartOfDay.getTime();
 
-      try {
-        setLoading(true);
-        const data = await client.fetch(EVENTS_QUERY);
+    const localized = rawEvents.map((item) => {
+      const { date, shortDate, time } = formatEventDateTime(item.date, language);
+      return {
+        ...item,
+        formattedDate: date,
+        shortDate,
+        formattedTime: item.duration ? `${time} (${item.duration})` : time,
+        rawTime: time,
+      };
+    });
 
-        if (isMounted) {
-          if (data && data.length > 0) {
-            const formatted = data.map((item) => {
-              const { date, time } = formatEventDateTime(item.date);
-              return {
-                ...item,
-                image: urlFor(item.image) || '/images/hero-bg.jpg',
-                formattedDate: date,
-                formattedTime: time,
-              };
-            });
-            setEvents(formatted);
-            setFeaturedEvents(formatted.filter((e) => e.isFeatured));
-          } else {
-            // If dataset is empty, fall back
-            setEvents(FALLBACK_EVENTS);
-            setFeaturedEvents(FALLBACK_EVENTS.filter((e) => e.isFeatured));
-          }
-          setLoading(false);
-        }
-      } catch (err) {
-        console.warn('Sanity events fetch failed, using fallback data:', err);
-        if (isMounted) {
-          setEvents(FALLBACK_EVENTS);
-          setFeaturedEvents(FALLBACK_EVENTS.filter((e) => e.isFeatured));
-          setError(err);
-          setLoading(false);
-        }
-      }
-    }
+    const upcoming = localized.filter((e) => !e.timestamp || e.timestamp >= threshold);
+    const past = localized
+      .filter((e) => e.timestamp && e.timestamp < threshold)
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-    fetchEvents();
-    return () => {
-      isMounted = false;
+    const featured = upcoming.filter((e) => e.isFeatured);
+
+    return {
+      upcomingEvents: upcoming,
+      pastEvents: past.length > 0 ? past : fallbackPast,
+      featuredEvents: featured.length > 0 ? featured.slice(0, 3) : upcoming.slice(0, 3),
+      allEvents: localized,
     };
-  }, []);
+  }, [rawEvents, fallbackPast, language]);
 
   return {
-    events,
+    events: upcomingEvents,
+    allEvents,
     featuredEvents,
-    pastEvents: FALLBACK_PAST_EVENTS,
-    loading,
-    error,
+    pastEvents,
+    loading: ctx?.loading?.events ?? false,
+    error: ctx?.errors?.events ?? null,
   };
 }
 
 /**
- * Hook to fetch gallery items from Sanity.io with graceful fallback
+ * Hook to access cached Sanity gallery items
  */
 export function useGallery(activeCategory = 'All') {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function fetchGallery() {
-      if (!isSanityConfigured) {
-        setTimeout(() => {
-          if (isMounted) {
-            setItems(FALLBACK_GALLERY);
-            setLoading(false);
-          }
-        }, 200);
-        return;
-      }
-
-      try {
-        setLoading(true);
-        const data = await client.fetch(GALLERY_QUERY);
-
-        if (isMounted) {
-          let allPhotos = [];
-
-          if (data && typeof data === 'object') {
-            // Process individual items
-            if (Array.isArray(data.individual)) {
-              allPhotos.push(
-                ...data.individual.map((item) => ({
-                  ...item,
-                  image: urlFor(item.image) || '',
-                  category: item.category || 'Workshops',
-                  caption: item.caption || '',
-                  description: item.description || '',
-                  aspectRatio: item.aspectRatio || 'auto',
-                  dimensions: item.dimensions || null,
-                  order: typeof item.order === 'number' ? item.order : 0,
-                  createdAt: item._createdAt || '',
-                }))
-              );
-            }
-
-            // Process bulk albums
-            if (Array.isArray(data.albums)) {
-              data.albums.forEach((album) => {
-                if (Array.isArray(album.images)) {
-                  album.images.forEach((img, idx) => {
-                    allPhotos.push({
-                      _id: `${album._id}_img_${img._key || idx}`,
-                      image: urlFor(img.image) || '',
-                      category: img.category || album.category || 'Workshops',
-                      caption: img.caption || album.title || '',
-                      description: img.description || '',
-                      aspectRatio: img.aspectRatio || 'auto',
-                      dimensions: img.dimensions || null,
-                      order: 0,
-                      createdAt: album._createdAt || '',
-                    });
-                  });
-                }
-              });
-            }
-
-            // Fallback if data was a direct array
-            if (Array.isArray(data)) {
-              allPhotos.push(
-                ...data.map((item) => ({
-                  ...item,
-                  image: urlFor(item.image) || '',
-                  category: item.category || 'Workshops',
-                  caption: item.caption || '',
-                  description: item.description || '',
-                  aspectRatio: item.aspectRatio || 'auto',
-                  dimensions: item.dimensions || null,
-                  order: typeof item.order === 'number' ? item.order : 0,
-                  createdAt: item._createdAt || '',
-                }))
-              );
-            }
-          }
-
-          const validPhotos = allPhotos
-            .filter((item) => Boolean(item.image))
-            .sort((a, b) => {
-              if (a.order !== b.order) return a.order - b.order;
-              if (a.createdAt && b.createdAt) return new Date(b.createdAt) - new Date(a.createdAt);
-              return 0;
-            });
-
-          setItems(validPhotos);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.warn('Sanity gallery fetch failed:', err);
-        if (isMounted) {
-          setItems([]);
-          setError(err);
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchGallery();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
+  const ctx = useSanityContext();
+  const items = ctx?.galleryItems || [];
   const categories = ['All', 'Workshops', 'Process', 'Community', 'Watercolors'];
 
-  const filteredItems =
-    activeCategory === 'All'
-      ? items
-      : items.filter((item) => item.category?.toLowerCase() === activeCategory.toLowerCase());
+  const filteredItems = useMemo(() => {
+    if (activeCategory === 'All') return items;
+    return items.filter(
+      (item) => item.category?.toLowerCase() === activeCategory.toLowerCase()
+    );
+  }, [items, activeCategory]);
 
   return {
     items: filteredItems,
     allItems: items,
     categories,
-    loading,
-    error,
+    loading: ctx?.loading?.gallery ?? false,
+    error: ctx?.errors?.gallery ?? null,
   };
 }
 
 /**
- * Hook to fetch testimonials from Sanity.io with graceful fallback
+ * Hook to access cached Sanity testimonials
  */
 export function useTestimonials() {
-  const [testimonials, setTestimonials] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function fetchTestimonials() {
-      if (!isSanityConfigured) {
-        setTimeout(() => {
-          if (isMounted) {
-            setTestimonials(FALLBACK_TESTIMONIALS);
-            setLoading(false);
-          }
-        }, 200);
-        return;
-      }
-
-      try {
-        setLoading(true);
-        const data = await client.fetch(TESTIMONIALS_QUERY);
-
-        if (isMounted) {
-          if (data && data.length > 0) {
-            const formatted = data.map((item) => ({
-              ...item,
-              avatar: item.avatar ? urlFor(item.avatar) : null,
-            }));
-            setTestimonials(formatted);
-          } else {
-            setTestimonials([]);
-          }
-          setLoading(false);
-        }
-      } catch (err) {
-        console.warn('Sanity testimonials fetch failed, using fallback data:', err);
-        if (isMounted) {
-          setTestimonials(FALLBACK_TESTIMONIALS);
-          setError(err);
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchTestimonials();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return { testimonials, loading, error };
+  const ctx = useSanityContext();
+  return {
+    testimonials: ctx?.testimonials || [],
+    loading: ctx?.loading?.testimonials ?? false,
+    error: ctx?.errors?.testimonials ?? null,
+  };
 }
 
 /**
- * Hook to fetch site settings & branding from Sanity.io
+ * Hook to access cached Sanity site settings
  */
 export function useSiteSettings() {
-  const [settings, setSettings] = useState(FALLBACK_SITE_SETTINGS);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function fetchSettings() {
-      if (!isSanityConfigured) {
-        setTimeout(() => {
-          if (isMounted) {
-            setSettings(FALLBACK_SITE_SETTINGS);
-            setLoading(false);
-          }
-        }, 200);
-        return;
-      }
-
-      try {
-        setLoading(true);
-        const data = await client.fetch(SITE_SETTINGS_QUERY);
-
-        if (isMounted) {
-          if (data) {
-            setSettings({
-              ...FALLBACK_SITE_SETTINGS,
-              ...data,
-            });
-          }
-          setLoading(false);
-        }
-      } catch (err) {
-        console.warn('Sanity settings fetch failed, using fallback:', err);
-        if (isMounted) {
-          setSettings(FALLBACK_SITE_SETTINGS);
-          setError(err);
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchSettings();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return { settings, loading, error };
+  const ctx = useSanityContext();
+  return {
+    settings: ctx?.settings || FALLBACK_SITE_SETTINGS,
+    loading: ctx?.loading?.settings ?? false,
+    error: ctx?.errors?.settings ?? null,
+  };
 }

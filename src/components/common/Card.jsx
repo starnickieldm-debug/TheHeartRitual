@@ -13,14 +13,15 @@ export default function Card({
       whileHover={
         hoverEffect
           ? {
-              y: -6,
-              boxShadow: '0 20px 35px -8px rgba(107, 78, 61, 0.16)',
-              transition: { duration: 0.3, ease: 'easeOut' },
+              y: -4,
+              transition: { duration: 0.25, ease: 'easeOut' },
             }
           : {}
       }
       onClick={onClick}
-      className={`bg-offwhite rounded-3xl border border-beige-200/80 shadow-soft overflow-hidden transition-colors ${
+      className={`bg-offwhite-pure rounded-2xl sm:rounded-3xl border border-beige-300/70 shadow-soft ${
+        hoverEffect ? 'hover:shadow-card hover:border-beige-400/80' : ''
+      } overflow-hidden transition-[box-shadow,border-color] duration-300 ${
         onClick ? 'cursor-pointer' : ''
       } ${className}`}
       {...props}
