@@ -13,6 +13,8 @@ export default function Navbar({ onOpenRegistration }) {
   const { language, setLanguage, t } = useLanguage();
   const { settings } = useSiteSettings();
 
+  const isHomeHeroOverlay = location.pathname === '/' && !isScrolled;
+
   const spotifyUrl =
     settings.spotifyPlaylistUrl ||
     'https://open.spotify.com/playlist/0DFICFE2hgMizCZ5JNzVdc?si=u25tphOOSf-AllOsooDuKw&utm_source=whatsapp&pi=S3pDWYXcQeivA';
@@ -22,9 +24,10 @@ export default function Navbar({ onOpenRegistration }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 18);
+      setIsScrolled(window.scrollY > 24);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -58,9 +61,11 @@ export default function Navbar({ onOpenRegistration }) {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
+          isHomeHeroOverlay
+            ? 'bg-earth-deep/25 backdrop-blur-md border-b border-offwhite-pure/15 py-3.5 sm:py-4'
+            : isScrolled
             ? 'glass-nav shadow-soft py-2.5 sm:py-3'
-            : 'bg-beige/75 backdrop-blur-md border-b border-beige-200/60 py-3.5 sm:py-4'
+            : 'bg-beige/80 backdrop-blur-md border-b border-beige-200/70 py-3.5 sm:py-4'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -74,7 +79,13 @@ export default function Navbar({ onOpenRegistration }) {
               alt="The Heart Ritual"
               className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
             />
-            <span className="font-serif text-lg sm:text-xl font-semibold tracking-[-0.01em] text-earth-dark group-hover:text-terracotta-dark transition-colors whitespace-nowrap">
+            <span
+              className={`font-serif text-lg sm:text-xl font-semibold tracking-[-0.01em] transition-colors whitespace-nowrap ${
+                isHomeHeroOverlay
+                  ? 'text-offwhite-pure group-hover:text-terracotta-light'
+                  : 'text-earth-dark group-hover:text-terracotta-dark'
+              }`}
+            >
               The Heart Ritual
             </span>
           </Link>
@@ -90,7 +101,11 @@ export default function Navbar({ onOpenRegistration }) {
                 to={link.path}
                 className={({ isActive }) =>
                   `relative px-4 py-2 rounded-full text-sm font-medium font-sans whitespace-nowrap transition-colors duration-200 ${
-                    isActive
+                    isHomeHeroOverlay
+                      ? isActive
+                        ? 'text-offwhite-pure font-semibold'
+                        : 'text-offwhite/85 hover:text-offwhite-pure hover:bg-offwhite-pure/10'
+                      : isActive
                       ? 'text-earth-deep font-semibold'
                       : 'text-earth-light hover:text-earth-dark hover:bg-beige-200/50'
                   }`
@@ -102,7 +117,9 @@ export default function Navbar({ onOpenRegistration }) {
                     {isActive && (
                       <motion.div
                         layoutId="navIndicator"
-                        className="absolute bottom-1 left-4 right-4 h-[2px] bg-terracotta-dark rounded-full"
+                        className={`absolute bottom-1 left-4 right-4 h-[2px] rounded-full ${
+                          isHomeHeroOverlay ? 'bg-terracotta-light' : 'bg-terracotta-dark'
+                        }`}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
@@ -117,13 +134,21 @@ export default function Navbar({ onOpenRegistration }) {
             <div
               role="group"
               aria-label={language === 'es' ? 'Selector de idioma' : 'Language selector'}
-              className="flex items-center bg-offwhite-pure rounded-full border border-beige-300/80 p-0.5 shadow-sm"
+              className={`flex items-center rounded-full p-0.5 transition-colors ${
+                isHomeHeroOverlay
+                  ? 'bg-earth-deep/45 border border-offwhite-pure/25'
+                  : 'bg-offwhite-pure border border-beige-300/80 shadow-sm'
+              }`}
             >
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold font-sans transition-colors ${
-                  language === 'en'
+                  isHomeHeroOverlay
+                    ? language === 'en'
+                      ? 'bg-offwhite-pure text-earth-deep'
+                      : 'text-offwhite/85 hover:text-offwhite-pure'
+                    : language === 'en'
                     ? 'bg-earth-dark text-offwhite-pure'
                     : 'text-earth-light hover:text-earth-dark'
                 }`}
@@ -136,7 +161,11 @@ export default function Navbar({ onOpenRegistration }) {
                 type="button"
                 onClick={() => setLanguage('es')}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold font-sans transition-colors ${
-                  language === 'es'
+                  isHomeHeroOverlay
+                    ? language === 'es'
+                      ? 'bg-offwhite-pure text-earth-deep'
+                      : 'text-offwhite/85 hover:text-offwhite-pure'
+                    : language === 'es'
                     ? 'bg-earth-dark text-offwhite-pure'
                     : 'text-earth-light hover:text-earth-dark'
                 }`}
@@ -149,21 +178,29 @@ export default function Navbar({ onOpenRegistration }) {
 
             {onOpenRegistration ? (
               <Button
-                variant="primary"
+                variant={isHomeHeroOverlay ? 'white' : 'primary'}
                 size="sm"
                 onClick={() => onOpenRegistration(null)}
                 icon={Calendar}
-                className="!px-5 !py-2.5 !min-h-[42px] text-xs font-semibold whitespace-nowrap"
+                className={`!px-5 !py-2.5 !min-h-[42px] text-xs font-semibold whitespace-nowrap ${
+                  isHomeHeroOverlay
+                    ? '!bg-terracotta-light hover:!bg-offwhite-pure !text-earth-deep'
+                    : ''
+                }`}
               >
                 {t('nav.bookSpot')}
               </Button>
             ) : (
               <Link to="/eventos">
                 <Button
-                  variant="primary"
+                  variant={isHomeHeroOverlay ? 'white' : 'primary'}
                   size="sm"
                   icon={Calendar}
-                  className="!px-5 !py-2.5 !min-h-[42px] text-xs font-semibold whitespace-nowrap"
+                  className={`!px-5 !py-2.5 !min-h-[42px] text-xs font-semibold whitespace-nowrap ${
+                    isHomeHeroOverlay
+                      ? '!bg-terracotta-light hover:!bg-offwhite-pure !text-earth-deep'
+                      : ''
+                  }`}
                 >
                   {t('nav.bookSpot')}
                 </Button>
@@ -171,27 +208,41 @@ export default function Navbar({ onOpenRegistration }) {
             )}
           </div>
 
-          {/* Mobile & Tablet Controls (< lg — fixes 768px–1023px dead zone!) */}
+          {/* Mobile & Tablet Controls (< lg) */}
           <div className="flex lg:hidden items-center space-x-2">
-            {/* Compact Reserve CTA visible on tablets (sm–lg) */}
             <div className="hidden sm:block">
               <Button
-                variant="primary"
+                variant={isHomeHeroOverlay ? 'white' : 'primary'}
                 size="sm"
                 onClick={() => onOpenRegistration?.(null)}
-                className="!px-4 !min-h-[40px] text-xs"
+                className={`!px-4 !min-h-[40px] text-xs ${
+                  isHomeHeroOverlay
+                    ? '!bg-terracotta-light hover:!bg-offwhite-pure !text-earth-deep'
+                    : ''
+                }`}
               >
                 {t('nav.bookSpot')}
               </Button>
             </div>
 
-            {/* Language Switcher */}
-            <div className="flex items-center bg-offwhite-pure rounded-full border border-beige-300/80 p-0.5 shadow-sm">
+            <div
+              className={`flex items-center rounded-full p-0.5 transition-colors ${
+                isHomeHeroOverlay
+                  ? 'bg-earth-deep/45 border border-offwhite-pure/25'
+                  : 'bg-offwhite-pure border border-beige-300/80 shadow-sm'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
                 className={`min-w-[34px] min-h-[34px] px-2 rounded-full text-xs font-semibold font-sans transition-colors ${
-                  language === 'en' ? 'bg-earth-dark text-offwhite-pure' : 'text-earth-light'
+                  isHomeHeroOverlay
+                    ? language === 'en'
+                      ? 'bg-offwhite-pure text-earth-deep'
+                      : 'text-offwhite/85'
+                    : language === 'en'
+                    ? 'bg-earth-dark text-offwhite-pure'
+                    : 'text-earth-light'
                 }`}
                 aria-pressed={language === 'en'}
                 aria-label="English"
@@ -202,7 +253,13 @@ export default function Navbar({ onOpenRegistration }) {
                 type="button"
                 onClick={() => setLanguage('es')}
                 className={`min-w-[34px] min-h-[34px] px-2 rounded-full text-xs font-semibold font-sans transition-colors ${
-                  language === 'es' ? 'bg-earth-dark text-offwhite-pure' : 'text-earth-light'
+                  isHomeHeroOverlay
+                    ? language === 'es'
+                      ? 'bg-offwhite-pure text-earth-deep'
+                      : 'text-offwhite/85'
+                    : language === 'es'
+                    ? 'bg-earth-dark text-offwhite-pure'
+                    : 'text-earth-light'
                 }`}
                 aria-pressed={language === 'es'}
                 aria-label="Español"
@@ -211,11 +268,14 @@ export default function Navbar({ onOpenRegistration }) {
               </button>
             </div>
 
-            {/* Drawer Toggle (44px touch target) */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="w-11 h-11 flex items-center justify-center rounded-full bg-offwhite-pure border border-beige-300/80 text-earth-dark hover:bg-beige-200/70 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark transition-colors"
+              className={`w-11 h-11 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark transition-colors ${
+                isHomeHeroOverlay
+                  ? 'bg-earth-deep/45 border border-offwhite-pure/25 text-offwhite-pure hover:bg-earth-deep/70'
+                  : 'bg-offwhite-pure border border-beige-300/80 text-earth-dark hover:bg-beige-200/70 shadow-sm'
+              }`}
               aria-expanded={isMobileMenuOpen}
               aria-label={
                 isMobileMenuOpen
@@ -350,7 +410,7 @@ export default function Navbar({ onOpenRegistration }) {
                 </div>
               </div>
 
-              {/* Drawer Bottom: Language + Primary CTA */}
+              {/* Drawer Bottom */}
               <div className="pt-5 border-t border-beige-200 space-y-4">
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-beige-100 border border-beige-200">
                   <div className="flex items-center space-x-2 text-xs font-sans text-earth-dark font-medium">

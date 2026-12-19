@@ -69,8 +69,8 @@ export default {
           '50%': { transform: 'translateY(8px)' },
         },
         kenBurns: {
-          '0%': { transform: 'scale(1)' },
-          '100%': { transform: 'scale(1.06)' },
+          '0%': { transform: 'scale(1.12) translateX(-1.5%)' },
+          '100%': { transform: 'scale(1.18) translateX(-2.5%)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-200% 0' },

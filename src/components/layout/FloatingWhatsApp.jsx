@@ -6,6 +6,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function FloatingWhatsApp({ hidden = false }) {
   const [showTooltip, setShowTooltip] = useState(false);
+  const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
   const [isNearBottom, setIsNearBottom] = useState(false);
   const { settings } = useSiteSettings();
   const { language, t } = useLanguage();
@@ -14,6 +15,7 @@ export default function FloatingWhatsApp({ hidden = false }) {
     const onScroll = () => {
       const distanceFromBottom =
         document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+      setHasScrolledPastHero(window.scrollY > 260);
       setIsNearBottom(distanceFromBottom < 380);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -28,7 +30,7 @@ export default function FloatingWhatsApp({ hidden = false }) {
       : 'Hi Zandalee! I have a question about The Heart Ritual workshops in Nuremberg.';
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(prefilled)}`;
 
-  const shouldShow = !hidden && !isNearBottom;
+  const shouldShow = !hidden && hasScrolledPastHero && !isNearBottom;
 
   return (
     <AnimatePresence>

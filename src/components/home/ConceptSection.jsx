@@ -27,8 +27,8 @@ export default function ConceptSection() {
               />
               <div className="relative rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden shadow-medium border border-beige-200 bg-beige-100 aspect-[3/4]">
                 <img
-                  src="/images/about-zandalee.jpg"
-                  alt="Zandalee, founder of The Heart Ritual in Nuremberg"
+                  src="/images/concept-artist.jpg"
+                  alt="Zandalee painting vibrant botanical watercolor artwork in Nuremberg"
                   className="w-full h-full object-cover object-[center_20%]"
                   loading="lazy"
                 />
