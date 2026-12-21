@@ -21,16 +21,14 @@ export const translations = {
 
     // Hero Section (Benefit-driven, editorial above-the-fold)
     hero: {
-      badge: 'Mindful Watercolor · Nuremberg',
+      badge: 'Workshops in Nuremberg',
       nextGatheringPrefix: 'Next gathering:',
-      titleStart: 'Slow down, paint with',
-      titleItalic: 'watercolor',
-      titleEnd: 'and connect in Nuremberg.',
-      subtitle: 'Where the heart meets art',
+      title: 'The Heart Ritual',
+      subtitle: 'Where the Heart Meets Art',
       description:
-        'Intimate watercolor and mindfulness gatherings to unplug from routine, explore color without perfectionism, and meet warm people — in English and Spanish.',
+        'Intimate watercolor and mindfulness workshops in Nuremberg to slow down, create without perfectionism, and meet warm people — in English and Spanish.',
       ctaPrimary: 'Reserve Your Spot',
-      ctaWorkshops: 'See Upcoming Dates',
+      ctaWorkshops: 'Explore Gatherings',
       ctaCommunity: 'Join the Community',
       passportNoteTitle: 'My Creativity Passport',
       passportNoteSub: '12 creative meetups · Nuremberg',
@@ -461,16 +459,14 @@ export const translations = {
 
     // Sección Hero
     hero: {
-      badge: 'Acuarela y Calma · Núremberg',
+      badge: 'Talleres en Núremberg',
       nextGatheringPrefix: 'Próximo encuentro:',
-      titleStart: 'Baja el ritmo, pinta con',
-      titleItalic: 'acuarela',
-      titleEnd: 'y conecta en Núremberg.',
+      title: 'The Heart Ritual',
       subtitle: 'Donde el corazón se encuentra con el arte',
       description:
-        'Encuentros íntimos de acuarela y mindfulness para desconectar de la rutina, jugar con el color sin perfeccionismo y conocer gente cálida — en inglés y español.',
+        'Talleres íntimos de acuarela y mindfulness en Núremberg para bajar el ritmo, crear sin perfeccionismo y conocer gente cálida — en inglés y español.',
       ctaPrimary: 'Reservar Mi Plaza',
-      ctaWorkshops: 'Ver Próximas Fechas',
+      ctaWorkshops: 'Ver Próximos Talleres',
       ctaCommunity: 'Unirme a la Comunidad',
       passportNoteTitle: 'Pasaporte Creativo',
       passportNoteSub: '12 encuentros creativos · Núremberg',

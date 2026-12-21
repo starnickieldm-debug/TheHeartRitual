@@ -62,7 +62,7 @@ export default function Navbar({ onOpenRegistration }) {
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isHomeHeroOverlay
-            ? 'bg-earth-deep/25 backdrop-blur-md border-b border-offwhite-pure/15 py-3.5 sm:py-4'
+            ? 'bg-gradient-to-b from-earth-deep/55 via-earth-deep/25 to-transparent py-4 sm:py-5'
             : isScrolled
             ? 'glass-nav shadow-soft py-2.5 sm:py-3'
             : 'bg-beige/80 backdrop-blur-md border-b border-beige-200/70 py-3.5 sm:py-4'
